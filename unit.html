@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil & Kurikulum Unit Pendidikan — PSB Yayasan Al-Umm Tabalong</title>
+  <meta name="description" content="Informasi lengkap kurikulum, target tahfidz, jadwal kegiatan harian, fasilitas, dan kuota unit pendidikan Yayasan Al-Umm Tabalong (PAUD/TK TAUD, SD IT / MI, dan Halaqah Tahfidz)." />
+  <link rel="icon" type="image/png" href="assets/images/logo-al-umm.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased">
+  <div id="site-header" data-active="unit"></div>
+
+  <main>
+    <section class="page-hero py-14 sm:py-18">
+      <div class="max-w-6xl mx-auto px-4 relative z-10 fade-up">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-wider text-amber-300">
+              <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i> Kurikulum & Profil Jenjang
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold mt-3">Unit Pendidikan Yayasan Al-Umm</h1>
+            <p class="text-emerald-100/90 mt-2 max-w-2xl">
+              Pendidikan Islam bermanhaj Ahlussunnah wal Jama'ah yang memadukan Tahfidzul Qur'an mutqin, pembiasaan adab harian, dan kecakapan ilmu sesuai perkembangan usia santri.
+            </p>
+          </div>
+          <!-- Unit Switcher Pills -->
+          <div id="unit-tabs" class="flex flex-wrap gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/20 shrink-0"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 -mt-8 relative z-10 space-y-8">
+      <div id="unit-detail-root"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const S = PSBStore;
+    const DETAILS = {
+      TAUD: {
+        code: 'TAUD',
+        badge: 'Jenjang Usia Dini (3,5 – 6 Tahun)',
+        headmaster: 'Ustadzah Ummu Abdillah, S.Pd.',
+        scheduleDays: 'Senin – Jumat (07.45 – 11.15 WITA)',
+        classRatio: '1 Ustadzah : 10–12 Santri (2 Ustadzah per Kelas)',
+        targetTahfidz: 'Hafal Juz 30 (Juz \'Amma) dengan Makharijul Huruf & Tajwid Dasar yang benar.',
+        summary: 'TAUD (Tahfizh Anak Usia Dini) Al-Umm dirancang khusus untuk menanamkan kecintaan kepada Al-Qur\'an, ketauhidan, serta adab Islami sejak usia emas (golden age) dalam suasana belajar yang hangat, ceria, dan ramah anak.',
+        pillars: [
+          { icon: 'book-heart', title: 'Talaqqi Tahfidz Juz 30', desc: 'Setoran dan muraja\'ah harian bersama ustadzah secara langsung dari mulut ke mulut (talaqqi) agar makhraj huruf tepat sejak dini.' },
+          { icon: 'sparkles', title: 'Adab Harian & Doa Shahih', desc: 'Pembiasaan adab makan, masuk kamar mandi, berbakti kepada orang tua, serta hafalan doa & hadits pendek shahih.' },
+          { icon: 'hand-heart', title: 'Praktik Ibadah Wudhu & Shalat', desc: 'Pengenalan tata cara bersuci dan gerakan/bacaan shalat sesuai sunnah Rasulullah ﷺ.' },
+          { icon: 'pencil-ruler', title: 'Calistung & Motorik Tanpa Tekanan', desc: 'Pengenalan huruf hijaiyah, alfabet, berhitung dasar, dan aktivitas sensorik/motorik untuk kesiapan masuk SD.' }
+        ],
+        dailySchedule: [
+          ['07.45 – 08.15', 'Penyambutan Santri, Dzikir Pagi & Muraja\'ah Bersama'],
+          ['08.15 – 09.15', 'Halaqah Talaqqi Tahfidz Al-Qur\'an & Tahsin Iqra'],
+          ['09.15 – 09.45', 'Istirahat, Cuci Tangan, Adab Makan Bekal & Bermain Terarah'],
+          ['09.45 – 10.30', 'Materi Diniyah (Aqidah Anak, Siroh, Hadits & Doa Harian)'],
+          ['10.30 – 11.15', 'Sentra Motorik / Calistung Dasar & Penutup Doa Kafaratul Majelis']
+        ],
+        facilities: [
+          'Ruang kelas nyaman, bersih, dan dilengkapi alat peraga edukatif',
+          'Area bermain anak yang aman di lingkungan Kampus Gunung Batu',
+          'Buku penghubung mutaba\'ah harian antara ustadzah dan wali santri',
+          'Pemeriksaan tumbuh kembang & kesehatan berkala'
+        ]
+      },
+      SDIT: {
+        code: 'SDIT',
+        badge: 'Pendidikan Dasar 6 Tahun (Usia ≥ 6 Tahun)',
+        headmaster: 'Ustadz Abu Fathan Muhammad, S.Pd.I.',
+        scheduleDays: 'Senin – Jumat (07.30 – 14.30 WITA) & Sabtu Ekstrakurikuler',
+        classRatio: 'Maksimal 28 Santri per Rombel (Ikhwan & Akhwat Terpisah)',
+        targetTahfidz: 'Lulus hafal minimal 3 – 5 Juz Al-Qur\'an mutqin beserta penguasaan hukum tajwid.',
+        summary: 'SD IT / Madrasah Ibtidaiyah Al-Umm Tabalong memadukan Kurikulum Nasional dengan Kurikulum Diniyah berbasis manhaj Salafus Shalih. Ruang belajar santri putra (ikhwan) dan santri putri (akhwat) dipisahkan untuk menjaga fitrah dan adab pergaulan.',
+        pillars: [
+          { icon: 'book-open', title: 'Tahfidz & Tahsin Terstruktur', desc: 'Jam khusus halaqah Al-Qur\'an setiap pagi dengan target hafalan bertahap, ujian tasmi\' per juz, dan buku mutaba\'ah.' },
+          { icon: 'shield-check', title: 'Kurikulum Diniyah Kuat', desc: 'Mata pelajaran Aqidah Tauhid, Fiqih Ibadah, Akhlak/Adab, Siroh Nabawiyah, Hadits Arba\'in, dan Bahasa Arab dasar.' },
+          { icon: 'graduation-cap', title: 'Akademik & Literasi Sains', desc: 'Matematika, Bahasa Indonesia, IPAS, dan kecakapan hidup sesuai standar pendidikan nasional.' },
+          { icon: 'users', title: 'Kelas Putra & Putri Terpisah', desc: 'Pembinaan karakter sesuai fitrah dengan pendampingan ustadz untuk kelas ikhwan dan ustadzah untuk kelas akhwat.' }
+        ],
+        dailySchedule: [
+          ['07.30 – 08.00', 'Apel Pagi, Dzikir Pagi & Shalat Dhuha'],
+          ['08.00 – 09.30', 'Halaqah Tahfidzul Qur\'an (Setoran Baru & Muraja\'ah)'],
+          ['09.30 – 10.00', 'Istirahat Pertama & Kudapan Sehat'],
+          ['10.00 – 12.15', 'Pelajaran Diniyah & Kurikulum Nasional Sesi I'],
+          ['12.15 – 13.15', 'Shalat Dzuhur Berjamaah, Makan Siang & Qailulah/Istirahat'],
+          ['13.15 – 14.30', 'Pelajaran Sesi II, Bahasa Arab & Evaluasi Adab Harian']
+        ],
+        facilities: [
+          'Gedung belajar representatif dengan kelas Ikhwan & Akhwat terpisah',
+          'Masjid / Mushalla kampus untuk pembiasaan shalat berjamaah',
+          'Perpustakaan mini buku-buku Islam & bacaan anak terpilih',
+          'Ekstrakurikuler memanah, olahraga sunnah, kaligrafi & bahasa Arab'
+        ]
+      },
+      HALAQAH: {
+        code: 'HALAQAH',
+        badge: 'Program Non-Formal Sore (Usia 6 – 15 Tahun)',
+        headmaster: 'Koordinator Tahfidz: Ustadz Abdurrahman Al-Hafizh',
+        scheduleDays: 'Senin – Kamis / Selasa – Jumat (16.00 – 17.45 WITA)',
+        classRatio: '1 Muhaffizh/ah mendampingi 8 – 10 Santri per Halaqah',
+        targetTahfidz: 'Lulus perbaikan bacaan (Tahsin) & hafalan bertahap mulai Juz 30, 29, 28 hingga juz pilihan.',
+        summary: 'Program Halaqah Tahfidz Anak & Pra-Remaja diperuntukkan bagi siswa SD maupun SMP (negeri/swasta) di Kabupaten Tabalong yang ingin memperdalam bacaan Al-Qur\'an (Tahsin) dan menghafal Al-Qur\'an secara terarah pada waktu sore hari.',
+        pillars: [
+          { icon: 'mic', title: 'Perbaikan Makhraj & Tajwid (Tahsin)', desc: 'Santri dikelompokkan sesuai kemampuan awal (tingkat Iqra/pemula hingga lancar membaca Al-Qur\'an).' },
+          { icon: 'award', title: 'Setoran Hafalan & Tasmi\'', desc: 'Setiap santri menyetorkan hafalan baru (ziyadah) dan mengulang hafalan lama (muraja\'ah) di hadapan muhaffizh/ah.' },
+          { icon: 'heart-handshake', title: 'Pembinaan Adab Penuntut Ilmu', desc: 'Sesi tausiyah singkat pekanan mengenai adab terhadap Al-Qur\'an, orang tua, dan sesama muslim.' },
+          { icon: 'file-badge', title: 'Syahadah / Sertifikat per Juz', desc: 'Santri yang lulus ujian sekali duduk (tasmi\') memperoleh sertifikat kelulusan juz dari Yayasan Al-Umm.' }
+        ],
+        dailySchedule: [
+          ['15.45 – 16.00', 'Kehadiran Santri, Persiapan & Shalat Ashar Berjamaah'],
+          ['16.00 – 16.20', 'Dzikir Petang Bersama & Talaqqi Klasikal Makharijul Huruf'],
+          ['16.20 – 17.25', 'Setoran Hafalan Individu (Ziyadah) & Simakan Muraja\'ah'],
+          ['17.25 – 17.45', 'Nasihat Adab Harian, Pencatatan Buku Mutaba\'ah & Doa Penutup']
+        ],
+        facilities: [
+          'Ruang halaqah dan serambi masjid yang tenang & kondusif untuk menghafal',
+          'Mushaf standar Madinah & Buku Mutaba\'ah Harian Santri',
+          'Laporan perkembangan capaian hafalan berkala kepada orang tua',
+          'Wisuda & ujian terbuka Tasmi\' Al-Qur\'an setiap akhir semester'
+        ]
+      }
+    };
+
+    let currentUnit = new URLSearchParams(location.search).get('u')?.toUpperCase();
+    if (!DETAILS[currentUnit]) currentUnit = 'TAUD';
+
+    function renderTabs() {
+      document.getElementById('unit-tabs').innerHTML = Object.keys(S.UNITS).map(code => {
+        const u = S.UNITS[code];
+        const active = code === currentUnit;
+        return `
+          <button type="button" data-unit="${code}" class="unit-switch px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${active ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-white hover:bg-white/10'}">
+            ${S.esc(u.short)}
+          </button>`;
+      }).join('');
+      document.querySelectorAll('.unit-switch').forEach(btn => {
+        btn.onclick = () => {
+          currentUnit = btn.dataset.unit;
+          history.replaceState(null, '', `?u=${currentUnit}`);
+          renderTabs();
+          renderDetail();
+        };
+      });
+    }
+
+    async function renderDetail() {
+      const u = S.UNITS[currentUnit];
+      const d = DETAILS[currentUnit];
+      const rows = await S.list();
+      const registeredCount = rows.filter(r => r.unitCode === currentUnit && r.status !== 'DITOLAK').length;
+      const remaining = Math.max(0, u.quota - registeredCount);
+      const pct = Math.min(100, Math.round(((registeredCount + 18) / u.quota) * 100)); // Termasuk pendaftar offline
+      const totalWave1 = u.pendaftaran + u.gedung1 + u.seragam + u.spp;
+      const totalWave2 = u.pendaftaran + u.gedung2 + u.seragam + u.spp;
+
+      document.getElementById('unit-detail-root').innerHTML = `
+        <div class="card overflow-hidden fade-up">
+          <div class="grid lg:grid-cols-12">
+            <div class="lg:col-span-5 relative min-h-[260px]">
+              <img src="${u.image}" alt="${S.esc(u.name)}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"></div>
+              <div class="absolute bottom-5 left-5 right-5 text-white">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#D97706] text-white">${S.esc(d.badge)}</span>
+                <h2 class="text-2xl font-extrabold mt-2">${S.esc(u.name)}</h2>
+                <p class="text-xs text-emerald-200 mt-1">${S.esc(u.tagline)}</p>
+              </div>
+            </div>
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+              <div>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${S.esc(d.summary)}</p>
+                <div class="grid sm:grid-cols-2 gap-3 mt-5 text-xs sm:text-sm">
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-slate-400 text-xs block">Hari & Jam Belajar</span>
+                    <strong class="text-slate-800">${S.esc(d.scheduleDays)}</strong>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-slate-400 text-xs block">Rasio Kelas & Pendampingan</span>
+                    <strong class="text-slate-800">${S.esc(d.classRatio)}</strong>
+                  </div>
+                  <div class="sm:col-span-2 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <span class="text-emerald-700 text-xs font-bold uppercase tracking-wider block">Target Capaian Utama</span>
+                    <strong class="text-[#065F46]">${S.esc(d.targetTahfidz)}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Quota Bar -->
+              <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-emerald-300 font-bold">Ketersediaan Kuota T.A. 2026/2027</span>
+                    <span class="font-mono text-amber-300 font-bold">Kuota Total: ${u.quota} Santri (${registeredCount} Terdaftar Online)</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 rounded-full" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <a href="index.html?unit=${u.code}#formulir-pendaftaran" class="btn-gold shrink-0">
+                  <i data-lucide="file-pen-line" class="w-4 h-4"></i><span>Daftar Unit Ini</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Pilar Kurikulum -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          ${d.pillars.map(p => `
+            <div class="card p-5 fade-up">
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 text-[#065F46] flex items-center justify-center mb-3">
+                <i data-lucide="${p.icon}" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">${S.esc(p.title)}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${S.esc(p.desc)}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Jadwal Harian & Rincian Biaya -->
+        <div class="grid lg:grid-cols-12 gap-6 mt-6">
+          <div class="lg:col-span-7 card p-6 sm:p-7">
+            <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2 mb-4">
+              <i data-lucide="clock-4" class="w-5 h-5 text-[#065F46]"></i>
+              Gambaran Aktivitas Harian Santri
+            </h3>
+            <div class="divide-y divide-slate-100">
+              ${d.dailySchedule.map(([time, act]) => `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-sm">
+                  <span class="font-mono text-xs font-bold text-[#065F46] bg-emerald-50 px-2.5 py-1 rounded-lg w-fit shrink-0">${S.esc(time)}</span>
+                  <span class="text-slate-700 font-medium">${S.esc(act)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <h4 class="font-extrabold text-sm text-slate-900 mt-6 mb-3 flex items-center gap-2">
+              <i data-lucide="building-2" class="w-4 h-4 text-[#065F46]"></i>
+              Fasilitas & Dukungan Pendidikan
+            </h4>
+            <ul class="grid sm:grid-cols-2 gap-2.5 text-xs text-slate-600">
+              ${d.facilities.map(f => `
+                <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                  <span>${S.esc(f)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="lg:col-span-5 card p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-white to-emerald-50/40">
+            <div>
+              <span class="badge badge-emerald mb-2">Transparansi Biaya</span>
+              <h3 class="font-extrabold text-lg text-slate-900">Rincian Biaya Masuk ${S.esc(u.short)}</h3>
+              <p class="text-xs text-slate-500 mt-1">Pendaftaran pada Gelombang 1 mendapatkan potongan Infaq Pengembangan/Gedung.</p>
+
+              <dl class="mt-5 space-y-3 text-sm">
+                <div class="flex justify-between py-2 border-b border-slate-200/70">
+                  <dt class="text-slate-600">Biaya Formulir & Observasi</dt>
+                  <dd class="font-bold text-slate-900">${S.rupiah(u.pendaftaran)}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-slate-200/70">
+                  <dt class="text-slate-600">Infaq Gedung (Gelombang 1)</dt>
+                  <dd class="font-bold text-emerald-700">${S.rupiah(u.gedung1)}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-slate-200/70">
+                  <dt class="text-slate-500 text-xs">Infaq Gedung (Gelombang 2 / Normal)</dt>
+                  <dd class="text-slate-500 text-xs line-through">${S.rupiah(u.gedung2)}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-slate-200/70">
+                  <dt class="text-slate-600">Paket Seragam & Buku Modul</dt>
+                  <dd class="font-bold text-slate-900">${S.rupiah(u.seragam)}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-slate-200/70">
+                  <dt class="text-slate-600">SPP / Syahriyah Bulan Pertama</dt>
+                  <dd class="font-bold text-slate-900">${S.rupiah(u.spp)} / bln</dd>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#065F46] text-white flex items-center justify-between">
+                  <div>
+                    <span class="text-xs text-emerald-200 block">Total Estimasi Gelombang 1</span>
+                    <strong class="text-xl font-extrabold text-amber-300">${S.rupiah(totalWave1)}</strong>
+                  </div>
+                  <span class="text-[11px] bg-white/15 px-2.5 py-1 rounded-lg font-bold">
+                    Hemat ${S.rupiah(totalWave2 - totalWave1)}
+                  </span>
+                </div>
+              </dl>
+            </div>
+
+            <div class="mt-6 space-y-2.5">
+              <a href="index.html?unit=${u.code}#formulir-pendaftaran" class="btn-primary w-full py-3.5">
+                <i data-lucide="clipboard-pen" class="w-4 h-4 text-amber-300"></i>
+                <span>Isi Formulir ${S.esc(u.short)}</span>
+              </a>
+              <div class="grid grid-cols-2 gap-2">
+                <a href="status.html" class="btn-ghost text-xs py-2.5"><i data-lucide="search-check" class="w-4 h-4"></i>Cek Status</a>
+                <a href="pengumuman.html" class="btn-ghost text-xs py-2.5"><i data-lucide="megaphone" class="w-4 h-4"></i>Pengumuman</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    renderTabs();
+    renderDetail();
+  </script>
+</body>
+</html>
+

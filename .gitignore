@@ -1,0 +1,15 @@
+# Editor & OS files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# Logs & temp files
+*.log
+*.tmp
+chrome_dom.html

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Bukti Pendaftaran & Observasi — PSB Yayasan Al-Umm Tabalong</title>
+  <link rel="icon" type="image/png" href="assets/images/logo-al-umm.png" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/pages.css" />
+  <style>
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+
+      .print-sheet {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-[#F8FAFC] text-slate-800 antialiased">
+  <div id="site-header" data-active="akun"></div>
+
+  <!-- Action Toolbar (Hidden on Print) -->
+  <div class="max-w-3xl mx-auto pt-6 px-4 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="flex items-center gap-2">
+      <a href="status.html" class="btn-ghost text-xs"><i data-lucide="arrow-left" class="w-4 h-4"></i>Kembali ke Cek Status</a>
+      <a href="akun.html" class="btn-ghost text-xs"><i data-lucide="user-round" class="w-4 h-4"></i>Akun Wali</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="btn-primary text-xs"><i data-lucide="printer"
+          class="w-4 h-4 text-amber-300"></i>Cetak / Simpan PDF</button>
+    </div>
+  </div>
+
+  <!-- Printable Card Container -->
+  <div id="kartu-root" class="max-w-3xl mx-auto px-4"></div>
+
+  <div id="site-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const S = PSBStore;
+    const root = document.getElementById('kartu-root');
+
+    async function init() {
+      const reg = new URLSearchParams(location.search).get('reg') || S.waliSession() || (await S.list())[0]?.regNumber;
+      const row = reg ? await S.get(reg) : null;
+
+      if (!row) {
+        root.innerHTML = `
+          <div class="card p-8 text-center">
+            <p class="font-extrabold text-lg">Data Kartu Pendaftaran Tidak Ditemukan</p>
+            <p class="text-sm text-slate-500 mt-1">Silakan masukkan nomor registrasi melalui halaman Cek Status.</p>
+            <a href="status.html" class="btn-primary mt-4">Ke Halaman Cek Status</a>
+          </div>`;
+        window.lucide?.createIcons();
+        return;
+      }
+
+      document.title = `Kartu PSB - ${row.regNumber} - ${row.namaSantri}`;
+      const fee = S.feeFor(row);
+      const fotoPreview = row.files?.foto?.preview;
+      const docs = [
+        ['Akta Kelahiran', !!row.files?.akta],
+        ['Kartu Keluarga (KK)', !!row.files?.kk],
+        ['KTP Orang Tua / Wali', !!row.files?.ktp],
+        ['Pas Foto 3×4', !!row.files?.foto]
+      ];
+
+      root.innerHTML = `
+        <div class="print-sheet bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+          <!-- Kop Surat Resmi -->
+          <div class="bg-[#064E3B] text-white p-6 sm:p-8 border-b-4 border-[#D97706] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <img src="assets/images/logo-al-umm.png" alt="Logo Yayasan Al-Umm Tabalong" class="w-16 h-16 rounded-2xl bg-white p-1 object-contain shrink-0" />
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Panitia Penerimaan Santri Baru (PSB) T.A. 2026/2027</p>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">YAYASAN AL-UMM TABALONG</h1>
+                <p class="text-xs text-emerald-100 mt-0.5">Jl. Ir. PHM. Noor, Gunung Batu, Kec. Murung Pudak, Kab. Tabalong, Kalimantan Selatan</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span class="inline-block px-3 py-1 rounded-lg bg-white/10 border border-white/20 font-mono text-xs text-amber-300 font-bold">
+                KARTU PESERTA PSB
+              </span>
+              <p class="text-[11px] text-emerald-200 mt-1">Dicetak: ${S.fmtDate(new Date().toISOString(), false)}</p>
+            </div>
+          </div>
+
+          <!-- Nomor Registrasi & Status Strip -->
+          <div class="bg-emerald-50/70 px-6 sm:px-8 py-4 border-b border-emerald-200/70 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Nomor Registrasi Resmi</span>
+              <span class="font-mono text-xl sm:text-2xl font-extrabold text-[#065F46] tracking-wider">${S.esc(row.regNumber)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${S.badge(S.STATUS, row.status)}
+              ${S.badge(S.PAYMENT, row.payment?.status || 'BELUM')}
+            </div>
+          </div>
+
+          <!-- Body Identitas & Pas Foto -->
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="grid sm:grid-cols-12 gap-6 items-start">
+              <!-- Foto 3x4 -->
+              <div class="sm:col-span-3 flex flex-col items-center">
+                <div class="w-32 h-40 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden flex flex-col items-center justify-center text-center p-2">
+                  ${fotoPreview
+          ? `<img src="${fotoPreview}" alt="Pas Foto Santri" class="w-full h-full object-cover rounded-xl" />`
+          : `<i data-lucide="user-round" class="w-10 h-10 text-slate-300 mb-1"></i><span class="text-[11px] text-slate-400 font-semibold">Pas Foto<br/>3 × 4 cm</span>`}
+                </div>
+                <span class="mt-2 font-mono text-[11px] text-slate-500 font-bold">${S.esc(row.unitCode)} • ${S.esc(row.gelombang)}</span>
+              </div>
+
+              <!-- Tabel Biodata -->
+              <div class="sm:col-span-9 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                <div class="sm:col-span-2 pb-2 border-b border-slate-100">
+                  <span class="text-xs text-slate-400 block">Unit Pendidikan Pilihan</span>
+                  <strong class="text-base font-extrabold text-[#065F46]">${S.esc(row.unitName)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Nama Lengkap Calon Santri</span>
+                  <strong class="text-slate-900">${S.esc(row.namaSantri)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Jenis Kelamin</span>
+                  <strong class="text-slate-800">${S.esc(row.jenisKelamin)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">NIK / No. Kartu Keluarga</span>
+                  <strong class="font-mono text-xs text-slate-800">${S.esc(row.nikSantri)} / ${S.esc(row.noKk)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Tempat, Tanggal Lahir</span>
+                  <strong class="text-slate-800">${S.esc(row.tempatLahir)}, ${S.fmtDate(row.tanggalLahir, false)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Capaian Bacaan / Hafalan</span>
+                  <strong class="text-amber-700">${S.esc(row.hafalanTerakhir)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Nama Ayah / Ibu</span>
+                  <strong class="text-slate-800">${S.esc(row.namaAyah)} / ${S.esc(row.namaIbu)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Nomor WhatsApp Wali</span>
+                  <strong class="font-mono text-emerald-700">${S.esc(row.noWa)}</strong>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block">Domisili</span>
+                  <strong class="text-slate-800">${S.esc(row.alamatDomisili)}, Kec. ${S.esc(row.kecamatan)}</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Jadwal Observasi & Checklist Berkas -->
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#065F46] mb-2 flex items-center gap-1.5">
+                  <i data-lucide="calendar-check-2" class="w-4 h-4"></i> Jadwal Observasi &amp; Wawancara
+                </h2>
+                ${row.jadwalTes ? `
+                  <p class="text-sm font-extrabold text-slate-900">${S.fmtDate(row.jadwalTes.tanggal, false)}</p>
+                  <p class="text-xs font-semibold text-emerald-700 mt-0.5">Pukul ${S.esc(row.jadwalTes.jam)} WITA — selesai</p>
+                  <p class="text-xs text-slate-500 mt-1">${S.esc(row.jadwalTes.lokasi)}</p>
+                ` : `
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Jadwal observasi akan ditetapkan oleh Panitia PSB setelah berkas &amp; biaya formulir (${S.rupiah(fee.pendaftaran)}) terverifikasi.
+                  </p>
+                `}
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#065F46] mb-2 flex items-center gap-1.5">
+                  <i data-lucide="folder-check" class="w-4 h-4"></i> Checklist Kelengkapan Berkas
+                </h2>
+                <ul class="grid grid-cols-2 gap-1.5 text-xs">
+                  ${docs.map(([label, ok]) => `
+                    <li class="flex items-center gap-1.5 ${ok ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
+                      <span>${ok ? '☑' : '☐'}</span><span>${label}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Tanda Tangan & Pengesahan -->
+            <div class="pt-6 border-t border-dashed border-slate-300 grid grid-cols-2 gap-6 text-xs text-center">
+              <div>
+                <p class="text-slate-500">Orang Tua / Wali Calon Santri</p>
+                <div class="h-14"></div>
+                <p class="font-bold text-slate-800 underline">${S.esc(row.namaAyah)}</p>
+              </div>
+              <div>
+                <p class="text-slate-500">Tabalong, ${S.fmtDate(row.createdAt, false)}<br/>Panitia PSB Yayasan Al-Umm Tabalong</p>
+                <div class="h-10 flex items-center justify-center">
+                  <span class="px-2.5 py-0.5 rounded border border-emerald-300 bg-emerald-50 text-[10px] font-mono text-emerald-800">TEREGISTRASI SISTEM PSB ONLINE</span>
+                </div>
+                <p class="font-bold text-[#065F46] underline">Sekretariat PSB Al-Umm</p>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      window.lucide?.createIcons();
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

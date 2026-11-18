@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akun Wali Santri — PSB Yayasan Al-Umm Tabalong</title>
+  <meta name="description" content="Masuk ke akun wali santri untuk melihat data pendaftaran, mengunggah berkas, dan memantau proses seleksi PSB Al-Umm Tabalong." />
+  <meta name="description" content="Masuk ke akun wali santri untuk melihat data pendaftaran, memantau kegiatan anak, nilai observasi, dan tahapan seleksi PSB Al-Umm Tabalong." />
+  <link rel="icon" type="image/png" href="assets/images/logo-al-umm.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased">
+  <div id="site-header" data-active="akun"></div>
+
+  <main id="akun-root"></main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const S = PSBStore;
+    const root = document.getElementById('akun-root');
+    const DOCS = [
+      { key: 'akta', label: 'Akta Kelahiran', required: true, icon: 'file-text' },
+      { key: 'kk', label: 'Kartu Keluarga', required: true, icon: 'users' },
+      { key: 'ktp', label: 'KTP Orang Tua', required: false, icon: 'credit-card' },
+      { key: 'foto', label: 'Pas Foto 3x4', required: false, icon: 'camera' }
+    ];
+
+    // ------------------------------------------------------------- LOGIN VIEW
+    function renderLogin() {
+      root.innerHTML = `
+        <section class="page-hero py-16 sm:py-24">
+          <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-10 items-center relative z-10">
+            <div class="fade-up">
+              <p class="font-arabic text-2xl text-amber-300">أَهْلًا وَسَهْلًا</p>
+              <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">Akun Wali Santri</h1>
+              <p class="text-emerald-100/90 mt-3 max-w-md">Pantau proses seleksi, lengkapi berkas, unggah bukti pembayaran, dan cetak kartu pendaftaran ananda dalam satu tempat.</p>
+              <ul class="mt-6 space-y-2.5 text-sm text-emerald-50">
+                ${['Lihat & perbarui data pendaftaran', 'Unggah berkas yang belum lengkap', 'Pantau jadwal observasi & hasil seleksi', 'Cetak kartu pendaftaran (PDF)'].map(t => `<li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-300"></i>${t}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="card p-7 sm:p-8 text-slate-800 fade-up" style="animation-delay:.1s">
+              <!-- Switcher Tab: Wali vs Admin -->
+              <div class="flex items-center gap-2 p-1 rounded-xl bg-slate-100 mb-6">
+                <button type="button" id="tab-wali" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-white text-[#065F46] shadow-sm flex items-center justify-center gap-1.5">
+                  <i data-lucide="user-round" class="w-3.5 h-3.5"></i> Wali Santri
+                </button>
+                <button type="button" id="tab-admin" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Panitia / Admin
+                </button>
+              </div>
+
+              <!-- Form 1: Wali Santri -->
+              <form id="login-form">
+                <div class="flex items-center gap-3 mb-5">
+                  <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-[#065F46] flex items-center justify-center shrink-0"><i data-lucide="lock-keyhole" class="w-5 h-5"></i></div>
+                  <div><h2 class="font-extrabold text-base text-slate-900">Masuk Akun Wali</h2><p class="text-xs text-slate-500">Gunakan data saat mengisi formulir PSB</p></div>
+                </div>
+                <label class="label" for="login-reg">Nomor Registrasi</label>
+                <input id="login-reg" class="field font-mono uppercase" placeholder="PSB-ALUMM-SDIT-1201" required />
+                <label class="label mt-3" for="login-wa">Nomor WhatsApp Wali</label>
+                <input id="login-wa" class="field" inputmode="numeric" placeholder="08xxxxxxxxxx" required />
+                <p id="login-error" class="hidden mt-3 text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-lg"></p>
+                <button id="login-submit-btn" class="btn-primary w-full mt-5 py-3.5"><i data-lucide="log-in" class="w-4 h-4"></i>Masuk ke Akun Wali</button>
+                <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">
+                  <strong>Demo:</strong> <button type="button" id="login-demo-btn" class="text-[#065F46] font-bold underline">isi otomatis akun contoh</button>
+                </div>
+                <p class="text-xs text-center text-slate-500 mt-4">Belum mendaftar? <a href="index.html#formulir-pendaftaran" class="font-bold text-[#065F46]">Isi formulir PSB</a></p>
+              </form>
+
+              <!-- Form 2: Admin Panitia (Hidden by default, shown when Tab Admin active) -->
+              <form id="login-admin-quick-form" class="hidden space-y-3">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-11 h-11 rounded-2xl bg-amber-100 text-[#D97706] flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                  <div><h2 class="font-extrabold text-base text-slate-900">Masuk Panitia PSB</h2><p class="text-xs text-slate-500">Akses verifikasi berkas & seleksi</p></div>
+                </div>
+                <div>
+                  <label class="label" for="l-adm-user">Username</label>
+                  <input id="l-adm-user" class="field" placeholder="panitia / admin" required />
+                </div>
+                <div>
+                  <label class="label" for="l-adm-pass">Kata Sandi</label>
+                  <input id="l-adm-pass" type="password" class="field" placeholder="••••••••" required />
+                </div>
+                <p id="l-adm-err" class="hidden mt-2 text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-lg"></p>
+                <button type="submit" class="btn-gold w-full py-3.5"><i data-lucide="log-in" class="w-4 h-4"></i>Masuk Panel Panitia</button>
+                <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 flex items-center justify-between">
+                  <span>Akun: <code>panitia</code> / <code>alumm2026</code></span>
+                  <button type="button" id="l-adm-demo-btn" class="text-[#065F46] font-bold underline">Isi Demo</button>
+                </div>
+                <div class="text-center pt-2">
+                  <a href="admin.html" class="text-xs font-semibold text-[#065F46] hover:underline">Buka halaman login admin lengkap →</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>`;
+      refreshIcons();
+
+      // Tab Switcher Logic
+      const tabWali = document.getElementById('tab-wali');
+      const tabAdmin = document.getElementById('tab-admin');
+      const formWali = document.getElementById('login-form');
+      const formAdmin = document.getElementById('login-admin-quick-form');
+
+      tabWali.onclick = () => {
+        tabWali.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-white text-[#065F46] shadow-sm flex items-center justify-center gap-1.5';
+        tabAdmin.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        formWali.classList.remove('hidden');
+        formAdmin.classList.add('hidden');
+      };
+      tabAdmin.onclick = () => {
+        tabAdmin.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-white text-[#D97706] shadow-sm flex items-center justify-center gap-1.5';
+        tabWali.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        formAdmin.classList.remove('hidden');
+        formWali.classList.add('hidden');
+      };
+
+      document.getElementById('l-adm-demo-btn').onclick = () => {
+        document.getElementById('l-adm-user').value = 'panitia';
+        document.getElementById('l-adm-pass').value = 'alumm2026';
+      };
+
+      formAdmin.onsubmit = e => {
+        e.preventDefault();
+        const u = document.getElementById('l-adm-user').value.trim();
+        const p = document.getElementById('l-adm-pass').value;
+        const ok = S.loginAdmin(u, p);
+        if (!ok) {
+          const err = document.getElementById('l-adm-err');
+          err.textContent = 'Username atau kata sandi panitia salah.';
+          err.classList.remove('hidden');
+          return;
+        }
+        toast('Login admin berhasil, mengalihkan...', 'success');
+        setTimeout(() => { window.location.href = 'admin.html'; }, 400);
+      };
+
+      document.getElementById('login-demo-btn').onclick = async () => {
+        const r = (await S.list())[0];
+        if (!r) return;
+        document.getElementById('login-reg').value = r.regNumber;
+        document.getElementById('login-wa').value = r.noWa;
+      };
+      document.getElementById('login-form').onsubmit = async e => {
+        e.preventDefault();
+        const res = await S.loginWali(document.getElementById('login-reg').value, document.getElementById('login-wa').value);
+        const err = document.getElementById('login-error');
+        if (!res.ok) { err.textContent = res.message; err.classList.remove('hidden'); return; }
+        toast('Alhamdulillah, berhasil masuk.', 'success');
+        renderDashboard();
+      };
+    }
+
+    // --------------------------------------------------------- DASHBOARD VIEW
+    async function renderDashboard() {
+      const row = await S.get(S.waliSession());
+      if (!row) { S.logoutWali(); return renderLogin(); }
+      const fee = S.feeFor(row);
+      const filesDone = DOCS.filter(d => row.files?.[d.key]).length;
+      const pct = Math.round((filesDone / DOCS.length) * 100);
+      const editable = ['MENUNGGU_VERIFIKASI', 'DITOLAK'].includes(row.status);
+
+      root.innerHTML = `
+        <section class="page-hero pt-10 pb-24">
+          <div class="max-w-6xl mx-auto px-4 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p class="text-emerald-200 text-sm">Assalamu'alaikum, ${S.esc(row.namaAyah)}</p>
+              <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">${S.esc(row.namaSantri)}</h1>
+              <p class="font-mono text-xs text-amber-300 mt-1">${S.esc(row.regNumber)} • ${S.esc(row.unitName)}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="kartu.html?reg=${encodeURIComponent(row.regNumber)}" target="_blank" class="btn-gold"><i data-lucide="printer" class="w-4 h-4"></i>Cetak Kartu</a>
+              <button id="logout-btn" class="btn-ghost"><i data-lucide="log-out" class="w-4 h-4"></i>Keluar</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-6xl mx-auto px-4 -mt-16 relative z-10 space-y-6">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${statCard('activity', 'Status Seleksi', S.badge(S.STATUS, row.status))}
+            ${statCard('wallet', 'Pembayaran', S.badge(S.PAYMENT, row.payment?.status || 'BELUM'))}
+            ${statCard('folder-check', 'Kelengkapan Berkas', `<div class="flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div><span class="text-xs font-bold">${filesDone}/${DOCS.length}</span></div>`)}
+            ${statCard('calendar-days', 'Jadwal Observasi', row.jadwalTes ? `<span class="text-sm font-bold">${S.fmtDate(row.jadwalTes.tanggal, false)}</span>` : '<span class="text-xs text-slate-400">Belum dijadwalkan</span>')}
+          </div>
+
+          ${row.status === 'DITOLAK' ? `<div class="card p-5 border-rose-200 bg-rose-50 text-rose-800 text-sm"><strong>Catatan Panitia:</strong> ${S.esc(row.catatanAdmin || 'Mohon perbaiki berkas.')}</div>` : ''}
+          ${row.announced ? `<a href="pengumuman.html?reg=${encodeURIComponent(row.regNumber)}" class="card p-5 flex items-center justify-between bg-gradient-to-r from-emerald-50 to-amber-50 hover:shadow-lg transition"><div class="flex items-center gap-3"><i data-lucide="megaphone" class="w-6 h-6 text-[#D97706]"></i><p class="font-bold">Hasil seleksi ananda sudah diumumkan</p></div><span class="text-sm font-bold text-[#065F46]">Lihat →</span></a>` : ''}
+
+          <div class="grid lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+              <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="font-extrabold flex items-center gap-2"><i data-lucide="folder-up" class="w-5 h-5 text-[#065F46]"></i>Berkas Persyaratan</h2>
+                  <span class="text-xs text-slate-500">JPG/PNG/PDF • maks 5MB</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  ${DOCS.map(d => {
+                    const f = row.files?.[d.key];
+                    return `
+                    <label class="dropzone ${f ? 'uploaded' : ''} block" id="akun-drop-${d.key}">
+                      <input type="file" class="hidden doc-input" data-key="${d.key}" accept="image/*,.pdf" />
+                      <div class="flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-xl ${f ? 'bg-emerald-500 text-white' : 'bg-white text-slate-400 border'} flex items-center justify-center shrink-0">
+                          <i data-lucide="${f ? 'check' : d.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <p class="text-sm font-bold">${d.label} ${d.required ? '<span class="text-rose-500">*</span>' : ''}</p>
+                          <p class="text-xs truncate ${f ? 'text-emerald-700' : 'text-slate-500'}">${f ? S.esc(f.name) + ' • ' + S.esc(f.size || '') : 'Klik untuk unggah'}</p>
+                        </div>
+                        ${f?.preview ? `<img src="${f.preview}" class="w-10 h-10 rounded-lg object-cover" alt="" />` : ''}
+                      </div>
+                    </label>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="font-extrabold flex items-center gap-2"><i data-lucide="contact" class="w-5 h-5 text-[#065F46]"></i>Data Pendaftaran</h2>
+                  ${editable ? '<button id="edit-toggle-btn" class="btn-ghost text-xs py-2"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>Ubah Data</button>' : '<span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i>Terkunci setelah verifikasi</span>'}
+                </div>
+                <form id="data-form" class="grid sm:grid-cols-2 gap-4 text-sm">
+                  ${field('namaSantri', 'Nama Santri', row)}
+                  ${field('tempatLahir', 'Tempat Lahir', row)}
+                  ${field('tanggalLahir', 'Tanggal Lahir', row, 'date')}
+                  ${field('hafalanTerakhir', 'Hafalan Terakhir', row)}
+                  ${field('namaAyah', 'Nama Ayah', row)}
+                  ${field('namaIbu', 'Nama Ibu', row)}
+                  ${field('pekerjaanOrtu', 'Pekerjaan', row)}
+                  ${field('noWa', 'No. WhatsApp', row)}
+                  <div class="sm:col-span-2">${field('alamatDomisili', 'Alamat Domisili', row)}</div>
+                  <div class="sm:col-span-2 hidden" id="data-save-row"><button class="btn-primary w-full"><i data-lucide="save" class="w-4 h-4"></i>Simpan Perubahan</button></div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="space-y-6">
+              <div class="card p-6">
+                <h2 class="font-extrabold mb-4 flex items-center gap-2"><i data-lucide="receipt" class="w-5 h-5 text-[#065F46]"></i>Ringkasan Biaya</h2>
+                <dl class="text-sm space-y-2">
+                  <div class="flex justify-between"><dt class="text-slate-500">Formulir</dt><dd class="font-bold">${S.rupiah(fee.pendaftaran)}</dd></div>
+                  <div class="flex justify-between"><dt class="text-slate-500">Infaq Gedung</dt><dd>${S.rupiah(fee.gedung)}</dd></div>
+                  <div class="flex justify-between"><dt class="text-slate-500">Seragam & Buku</dt><dd>${S.rupiah(fee.seragam)}</dd></div>
+                  <div class="flex justify-between"><dt class="text-slate-500">SPP Bulan I</dt><dd>${S.rupiah(fee.spp)}</dd></div>
+                  <div class="flex justify-between pt-2 border-t font-extrabold text-[#065F46]"><dt>Total Masuk</dt><dd>${S.rupiah(fee.total)}</dd></div>
+                </dl>
+                <p class="text-[11px] text-slate-400 mt-2">Biaya selain formulir dibayarkan saat daftar ulang setelah dinyatakan diterima.</p>
+                ${row.payment?.status !== 'LUNAS' ? `<a href="pembayaran.html" class="btn-gold w-full mt-4"><i data-lucide="upload" class="w-4 h-4"></i>Bayar Formulir</a>` : '<div class="mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold text-center">✓ Biaya formulir lunas</div>'}
+              </div>
+              <div class="card p-6">
+                <h2 class="font-extrabold mb-4 flex items-center gap-2"><i data-lucide="history" class="w-5 h-5 text-[#065F46]"></i>Riwayat</h2>
+                <div class="timeline">
+                  ${(row.timeline || []).slice().reverse().map(t => `<div class="timeline-item"><p class="text-[11px] text-slate-400">${S.fmtDate(t.at)}</p><p class="text-sm font-bold">${S.esc(S.STATUS[t.status]?.label || t.status)}</p><p class="text-xs text-slate-500">${S.esc(t.note || '')}</p></div>`).join('')}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>`;
+      refreshIcons();
+      bindDashboard(row, editable);
+    }
+
+    function statCard(icon, label, valueHtml) {
+      return `<div class="card p-5"><div class="flex items-center gap-2 text-xs font-bold text-slate-500 mb-2"><i data-lucide="${icon}" class="w-4 h-4 text-[#065F46]"></i>${label}</div>${valueHtml}</div>`;
+    }
+    function field(key, label, row, type = 'text') {
+      return `<div><label class="label" for="f-${key}">${label}</label><input id="f-${key}" name="${key}" type="${type}" value="${S.esc(row[key] === '-' ? '' : row[key])}" class="field bg-slate-50" disabled /></div>`;
+    }
+
+    function bindDashboard(row, editable) {
+      document.getElementById('logout-btn').onclick = () => { S.logoutWali(); renderLogin(); };
+
+      document.querySelectorAll('.doc-input').forEach(inp => {
+        inp.addEventListener('change', async e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (file.size > 5 * 1024 * 1024) return toast('Ukuran file melebihi 5MB.', 'error');
+          const preview = await S.compressImage(file, 320, .6).catch(() => null);
+          const kb = Math.round(file.size / 1024);
+          row.files = row.files || {};
+          row.files[inp.dataset.key] = { name: file.name, size: kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB', preview, uploadedAt: new Date().toISOString() };
+          if (row.status === 'DITOLAK') {
+            row.status = 'MENUNGGU_VERIFIKASI';
+            row.timeline.push({ at: new Date().toISOString(), status: 'MENUNGGU_VERIFIKASI', note: 'Wali mengunggah ulang berkas perbaikan.' });
+          }
+          try { await S.save(row); toast('Berkas berhasil diunggah.', 'success'); }
+          catch { toast('Penyimpanan perangkat penuh. Coba file lebih kecil.', 'error'); }
+          renderDashboard();
+        });
+      });
+
+      if (!editable) return;
+      const form = document.getElementById('data-form');
+      document.getElementById('edit-toggle-btn').onclick = () => {
+        form.querySelectorAll('input').forEach(i => { i.disabled = false; i.classList.remove('bg-slate-50'); });
+        document.getElementById('data-save-row').classList.remove('hidden');
+        form.querySelector('input').focus();
+      };
+      form.onsubmit = async e => {
+        e.preventDefault();
+        new FormData(form).forEach((v, k) => { row[k] = String(v).trim() || '-'; });
+        row.timeline.push({ at: new Date().toISOString(), status: row.status, note: 'Wali memperbarui data pendaftaran.' });
+        await S.save(row);
+        toast('Data berhasil diperbarui.', 'success');
+        renderDashboard();
+      };
+    }
+
+    S.waliSession() ? renderDashboard() : renderLogin();
+  </script>
+  <script src="js/akun.js"></script>
+</body>
+</html>
