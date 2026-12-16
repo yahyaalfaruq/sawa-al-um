@@ -462,6 +462,10 @@ textarea:focus-visible,
 }
 
 .sawa-anim-idle { animation: sawa-float 3.2s ease-in-out infinite; }
+.sawa-anim-wave { animation: sawa-float 2.8s ease-in-out infinite; }
+.sawa-anim-happy { animation: sawa-bounce 0.85s ease-in-out infinite; }
+.sawa-anim-blushing { animation: sawa-float 3s ease-in-out infinite; }
+.sawa-anim-apologetic { animation: sawa-nod 2.2s ease-in-out infinite; }
 .sawa-anim-thinking { animation: sawa-nod 1.4s ease-in-out infinite; }
 .sawa-anim-listening { animation: sawa-listen 1.6s ease-in-out infinite; }
 .sawa-anim-speaking { animation: sawa-speak 0.6s ease-in-out infinite; }
@@ -513,13 +517,21 @@ textarea:focus-visible,
   95% { transform: scaleY(0.12); }
 }
 
+@keyframes sawa-hand-r-friendly-wave {
+  0%, 100% { transform: rotate(-112deg) translateY(-4px); }
+  25% { transform: rotate(-142deg) translateY(-6px); }
+  50% { transform: rotate(-116deg) translateY(-4px); }
+  75% { transform: rotate(-140deg) translateY(-6px); }
+}
+
 .sawa-part-shadow { transform-box: fill-box; transform-origin: center; animation: sawa-shadow-pulse 3.2s ease-in-out infinite; }
 .sawa-part-hand-l-idle { transform-box: fill-box; transform-origin: center; animation: sawa-hand-l-idle 3.2s ease-in-out infinite; }
 .sawa-part-hand-r-idle { transform-box: fill-box; transform-origin: center; animation: sawa-hand-r-idle 3.2s ease-in-out infinite; }
+.sawa-part-hand-r-friendly-wave { transform-box: fill-box; transform-origin: 50% 18%; animation: sawa-hand-r-friendly-wave 1.5s ease-in-out infinite; }
 .sawa-part-hand-l-speak { transform-box: fill-box; transform-origin: center; animation: sawa-hand-speak-l 0.65s ease-in-out infinite; }
 .sawa-part-hand-r-speak { transform-box: fill-box; transform-origin: center; animation: sawa-hand-speak-r 0.65s ease-in-out infinite; }
 .sawa-part-hand-l-wave { transform-box: fill-box; transform-origin: center; animation: sawa-hand-wave-l 0.55s ease-in-out infinite; }
 .sawa-part-hand-r-wave { transform-box: fill-box; transform-origin: center; animation: sawa-hand-wave-r 0.55s ease-in-out infinite; }
 .sawa-part-eye-glance { transform-box: fill-box; transform-origin: center; animation: sawa-eye-glance 1.8s ease-in-out infinite; }
 .sawa-part-mouth-speak { transform-box: fill-box; transform-origin: center; animation: sawa-mouth-speak 0.36s ease-in-out infinite; }
-.sawa-part-blink-35 { transform-box: fill-box; transform-origin: center; animation: sawa-blink-35 3.5s ease-in-out infinite; }
+.sawa-part-blink-35 { transform-box: fill-box; transform-origin: center; animation: sawa-blink-35 3s ease-in-out infinite; }
