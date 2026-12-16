@@ -59,25 +59,75 @@ type MascotState =
   | 'speaking'
   | 'success'
   | 'error'
+  | 'blush'
   | 'blushing'
+  | 'sad'
   | 'apologetic'
+  | 'angry'
   | 'happy'
+  | 'laugh'
+  | 'shocked'
+  | 'love'
   | 'wave';
+
+function normalizeMoodTag(rawTag: string): MascotState | undefined {
+  const t = rawTag.trim().toLowerCase();
+  if (t === 'happy') return 'happy';
+  if (t === 'laugh' || t === 'haha') return 'laugh';
+  if (t === 'blush' || t === 'blushing' || t === 'salting') return 'blush';
+  if (t === 'love' || t === 'heart') return 'love';
+  if (t === 'sad' || t === 'apologetic' || t === 'cry') return 'sad';
+  if (t === 'angry' || t === 'mad') return 'angry';
+  if (t === 'shocked' || t === 'surprised' || t === 'kaget') return 'shocked';
+  if (t === 'wave' || t === 'greet') return 'wave';
+  return undefined;
+}
+
+function extractMoodAndCleanText(rawText: string): {
+  mood?: MascotState;
+  cleanText: string;
+} {
+  if (!rawText) return { cleanText: '' };
+  const fullTagRegex = /^\s*\[MOOD:([a-zA-Z_]+)\]\s*/i;
+  const match = rawText.match(fullTagRegex);
+  if (match) {
+    const mood = normalizeMoodTag(match[1]);
+    const cleanText = rawText.replace(fullTagRegex, '').trimStart();
+    return { mood, cleanText };
+  }
+  // Hide incomplete [MOOD:... prefix while streaming
+  if (/^\s*\[M(?:O(?:O(?:D(?::[a-zA-Z_]*)?)?)?)?$/i.test(rawText)) {
+    return { cleanText: '' };
+  }
+  return { cleanText: rawText };
+}
 
 function detectMascotMoodFromText(text: string): MascotState {
   if (!text) return 'idle';
   const lower = text.toLowerCase();
+  if (/[😍🥰❤️💕💖]/.test(text) || /\b(sayang|cinta|kagum banget)\b/.test(lower)) {
+    return 'love';
+  }
+  if (/[😲😱🤯😮]/.test(text) || /\b(kaget|wah serius|astaga)\b/.test(lower)) {
+    return 'shocked';
+  }
+  if (/[😠😡😤]/.test(text) || /\b(kesal|marah|tegas)\b/.test(lower)) {
+    return 'angry';
+  }
   if (
     /[😅🤭🫣😊😳]/.test(text) ||
     /\b(blushing|salting|malu|tersipu|hehe)\b/.test(lower)
   ) {
-    return 'blushing';
+    return 'blush';
   }
   if (
-    /[🙏🥺😢😔😞]/.test(text) ||
+    /[🙏🥺😢😭😔😞]/.test(text) ||
     /\b(maaf|mohon maaf|khilaf|sedih|baper)\b/.test(lower)
   ) {
-    return 'apologetic';
+    return 'sad';
+  }
+  if (/[😂🤣😆]/.test(text) || /\b(wkwk|haha)\b/.test(lower)) {
+    return 'laugh';
   }
   if (
     /[🥳🤩😄😁🎉👏✨]/.test(text) ||
@@ -107,6 +157,7 @@ interface ChatMessage {
   id: string;
   role: 'user' | 'bot';
   text: string;
+  mood?: MascotState;
   attachmentName?: string;
   upsertAction?: UpsertAction | null;
   isError?: boolean;
@@ -169,7 +220,7 @@ function SawaMascot3D({
   const animClass = `sawa-anim-${state === 'scanning' ? 'thinking' : state}`;
 
   const handLeftCls =
-    state === 'success' || state === 'happy'
+    state === 'success' || state === 'happy' || state === 'laugh'
       ? 'sawa-part-hand-l-wave'
       : state === 'speaking'
         ? 'sawa-part-hand-l-speak'
@@ -180,7 +231,7 @@ function SawaMascot3D({
   const handRightCls =
     state === 'wave'
       ? 'sawa-part-hand-r-friendly-wave'
-      : state === 'success' || state === 'happy'
+      : state === 'success' || state === 'happy' || state === 'laugh'
         ? 'sawa-part-hand-r-wave'
         : state === 'speaking'
           ? 'sawa-part-hand-r-speak'
@@ -192,14 +243,16 @@ function SawaMascot3D({
     state === 'listening'
       ? 'rotate(5 60 56)'
       : state === 'wave'
-        ? 'rotate(-5 60 56)'
-        : state === 'blushing'
-          ? 'rotate(4 60 56)'
-          : state === 'apologetic'
-            ? 'translate(0, 2) rotate(-3 60 56)'
-            : state === 'thinking' || state === 'scanning'
-              ? 'translate(0, 1.5)'
-              : undefined;
+        ? 'rotate(-6 60 56)'
+        : state === 'blush' || state === 'blushing'
+          ? 'rotate(5 60 56)'
+          : state === 'sad' || state === 'apologetic'
+            ? 'translate(0, 3) rotate(-4 60 56)'
+            : state === 'shocked'
+              ? 'translate(0, -2)'
+              : state === 'thinking' || state === 'scanning'
+                ? 'translate(0, 1.5)'
+                : undefined;
 
   return (
     <div
@@ -375,49 +428,78 @@ function SawaMascot3D({
           />
 
           <ellipse
-            cx="40"
+            cx="39"
             cy="61"
-            rx={state === 'blushing' ? '5.4' : '4.2'}
-            ry={state === 'blushing' ? '2.8' : '2.2'}
+            rx={state === 'blush' || state === 'blushing' || state === 'love' ? '7.5' : '4.2'}
+            ry={state === 'blush' || state === 'blushing' || state === 'love' ? '4' : '2.2'}
             fill="#FB7185"
-            fillOpacity={state === 'blushing' ? '0.72' : '0.35'}
+            fillOpacity={state === 'blush' || state === 'blushing' || state === 'love' ? '0.88' : '0.35'}
           />
           <ellipse
-            cx="80"
+            cx="81"
             cy="61"
-            rx={state === 'blushing' ? '5.4' : '4.2'}
-            ry={state === 'blushing' ? '2.8' : '2.2'}
+            rx={state === 'blush' || state === 'blushing' || state === 'love' ? '7.5' : '4.2'}
+            ry={state === 'blush' || state === 'blushing' || state === 'love' ? '4' : '2.2'}
             fill="#FB7185"
-            fillOpacity={state === 'blushing' ? '0.72' : '0.35'}
+            fillOpacity={state === 'blush' || state === 'blushing' || state === 'love' ? '0.88' : '0.35'}
           />
 
           <g
             className={
               state === 'thinking' || state === 'scanning'
                 ? 'sawa-part-eye-glance'
-                : state === 'idle' || state === 'wave' || state === 'blushing' || state === 'apologetic'
+                : state === 'idle' || state === 'wave'
                   ? 'sawa-part-blink-35'
                   : ''
             }
           >
-            {state === 'success' || state === 'happy' ? (
+            {state === 'success' || state === 'happy' || state === 'laugh' ? (
               <>
-                <path d="M41 54C43 49 49 49 51 54" stroke="#34D399" strokeWidth="3.5" strokeLinecap="round" />
-                <path d="M69 54C71 49 77 49 79 54" stroke="#34D399" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M40 55C42.5 47.5 49.5 47.5 52 55" stroke="#34D399" strokeWidth="3.8" strokeLinecap="round" />
+                <path d="M68 55C70.5 47.5 77.5 47.5 80 55" stroke="#34D399" strokeWidth="3.8" strokeLinecap="round" />
               </>
-            ) : state === 'blushing' ? (
+            ) : state === 'love' ? (
               <>
-                <path d="M41 51.5C43 55 49 55 51 51.5" stroke="#34D399" strokeWidth="3.2" strokeLinecap="round" />
-                <path d="M69 51.5C71 55 77 55 79 51.5" stroke="#34D399" strokeWidth="3.2" strokeLinecap="round" />
+                <path
+                  d="M46 57.5C46 57.5 39.5 53.5 39.5 49.5C39.5 47.3 41.3 45.8 43.3 45.8C44.7 45.8 45.6 46.6 46 47.5C46.4 46.6 47.3 45.8 48.7 45.8C50.7 45.8 52.5 47.3 52.5 49.5C52.5 53.5 46 57.5 46 57.5Z"
+                  fill="#FB7185"
+                />
+                <path
+                  d="M74 57.5C74 57.5 67.5 53.5 67.5 49.5C67.5 47.3 69.3 45.8 71.3 45.8C72.7 45.8 73.6 46.6 74 47.5C74.4 46.6 75.3 45.8 76.7 45.8C78.7 45.8 80.5 47.3 80.5 49.5C80.5 53.5 74 57.5 74 57.5Z"
+                  fill="#FB7185"
+                />
               </>
-            ) : state === 'apologetic' ? (
+            ) : state === 'blush' || state === 'blushing' ? (
               <>
-                <path d="M40 46.5L51 49" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
-                <path d="M80 46.5L69 49" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" />
-                <circle cx="46" cy="53" r="4.2" fill="#6EE7B7" />
-                <circle cx="44.8" cy="51.4" r="1.5" fill="#FFFFFF" />
-                <circle cx="74" cy="53" r="4.2" fill="#6EE7B7" />
-                <circle cx="72.8" cy="51.4" r="1.5" fill="#FFFFFF" />
+                <path d="M40 49.5L49 52.5L40 55.5" stroke="#34D399" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M80 49.5L71 52.5L80 55.5" stroke="#34D399" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+              </>
+            ) : state === 'sad' || state === 'apologetic' ? (
+              <>
+                <path d="M39 46.5L51 49.5" stroke="#94A3B8" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M81 46.5L69 49.5" stroke="#94A3B8" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="46" cy="53" r="4.5" fill="#6EE7B7" />
+                <circle cx="44.6" cy="51.4" r="1.6" fill="#FFFFFF" />
+                <circle cx="74" cy="53" r="4.5" fill="#6EE7B7" />
+                <circle cx="72.6" cy="51.4" r="1.6" fill="#FFFFFF" />
+                <path d="M44 58.5C44 58.5 41.5 62.5 41.5 64C41.5 65.4 42.6 66.5 44 66.5C45.4 66.5 46.5 65.4 46.5 64C46.5 62.5 44 58.5 44 58.5Z" fill="#38BDF8" />
+                <path d="M76 58.5C76 58.5 73.5 62.5 73.5 64C73.5 65.4 74.6 66.5 76 66.5C77.4 66.5 78.5 65.4 78.5 64C78.5 62.5 76 58.5 76 58.5Z" fill="#38BDF8" />
+              </>
+            ) : state === 'angry' ? (
+              <>
+                <path d="M39 48.5L52 45.5" stroke="#F87171" strokeWidth="2.8" strokeLinecap="round" />
+                <path d="M81 48.5L68 45.5" stroke="#F87171" strokeWidth="2.8" strokeLinecap="round" />
+                <circle cx="46" cy="53" r="4.8" fill="#EF4444" />
+                <circle cx="46" cy="53" r="2" fill="#FDE047" />
+                <circle cx="74" cy="53" r="4.8" fill="#EF4444" />
+                <circle cx="74" cy="53" r="2" fill="#FDE047" />
+              </>
+            ) : state === 'shocked' ? (
+              <>
+                <circle cx="46" cy="52" r="6.5" fill="#FFFFFF" />
+                <circle cx="46" cy="52" r="2.8" fill="#0F172A" />
+                <circle cx="74" cy="52" r="6.5" fill="#FFFFFF" />
+                <circle cx="74" cy="52" r="2.8" fill="#0F172A" />
               </>
             ) : state === 'error' ? (
               <>
@@ -437,12 +519,21 @@ function SawaMascot3D({
           </g>
 
           <g className={state === 'speaking' ? 'sawa-part-mouth-speak' : ''}>
-            {state === 'success' || state === 'happy' ? (
-              <path d="M51 62.5C54 67.5 66 67.5 69 62.5" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" />
-            ) : state === 'blushing' ? (
-              <path d="M54 63C57 65.5 63 65.5 66 63" stroke="#FCA5A5" strokeWidth="2.6" strokeLinecap="round" />
-            ) : state === 'apologetic' ? (
-              <path d="M55 65C58 62.5 62 62.5 65 65" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
+            {state === 'laugh' ? (
+              <>
+                <path d="M50 61.5H70C70 67.5 65.5 70 60 70C54.5 70 50 67.5 50 61.5Z" fill="#FBBF24" />
+                <path d="M55 66.5C57 65 63 65 65 66.5C63.5 68.5 56.5 68.5 55 66.5Z" fill="#F87171" />
+              </>
+            ) : state === 'success' || state === 'happy' || state === 'love' ? (
+              <path d="M50 62C54 68 66 68 70 62" stroke="#FBBF24" strokeWidth="3.2" strokeLinecap="round" />
+            ) : state === 'blush' || state === 'blushing' ? (
+              <path d="M53 63C56.5 66 63.5 66 67 63" stroke="#FCA5A5" strokeWidth="2.8" strokeLinecap="round" />
+            ) : state === 'sad' || state === 'apologetic' ? (
+              <path d="M53 67C56.5 62.5 63.5 62.5 67 67" stroke="#93C5FD" strokeWidth="2.8" strokeLinecap="round" />
+            ) : state === 'angry' ? (
+              <path d="M52 65.5L56 63L60 65.5L64 63L68 65.5" stroke="#F87171" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            ) : state === 'shocked' ? (
+              <ellipse cx="60" cy="64.5" rx="4.2" ry="5.2" fill="#FBBF24" />
             ) : state === 'error' ? (
               <line x1="52" y1="64" x2="68" y2="64" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" />
             ) : state === 'speaking' ? (
@@ -1226,10 +1317,14 @@ export function SawaBotFloating() {
         const { done, value } = await reader.read();
         if (done) break;
         accumulated += decoder.decode(value, { stream: true });
-        const { cleanText, upsertAction } = extractUpsertAction(accumulated);
+        const { mood: parsedMood, cleanText: strippedMoodText } =
+          extractMoodAndCleanText(accumulated);
+        const { cleanText, upsertAction } = extractUpsertAction(strippedMoodText);
         setMessages(prev => {
           finalMsgs = prev.map(m =>
-            m.id === botId ? { ...m, text: cleanText, upsertAction } : m
+            m.id === botId
+              ? { ...m, text: cleanText, mood: parsedMood, upsertAction }
+              : m
           );
           return finalMsgs;
         });
@@ -1238,10 +1333,14 @@ export function SawaBotFloating() {
       const trailing = decoder.decode();
       if (trailing) {
         accumulated += trailing;
-        const { cleanText, upsertAction } = extractUpsertAction(accumulated);
+        const { mood: parsedMood, cleanText: strippedMoodText } =
+          extractMoodAndCleanText(accumulated);
+        const { cleanText, upsertAction } = extractUpsertAction(strippedMoodText);
         setMessages(prev => {
           finalMsgs = prev.map(m =>
-            m.id === botId ? { ...m, text: cleanText, upsertAction } : m
+            m.id === botId
+              ? { ...m, text: cleanText, mood: parsedMood, upsertAction }
+              : m
           );
           return finalMsgs;
         });
@@ -1258,8 +1357,11 @@ export function SawaBotFloating() {
           )
         );
       } else {
-        const mood = detectMascotMoodFromText(accumulated);
-        setMascotState(mood === 'idle' ? 'success' : mood);
+        const { mood: parsedMood, cleanText: strippedMoodText } =
+          extractMoodAndCleanText(accumulated);
+        const finalMood =
+          parsedMood || detectMascotMoodFromText(strippedMoodText);
+        setMascotState(finalMood === 'idle' ? 'success' : finalMood);
         if (finalMsgs.length > 0) {
           persistSessionMessages(activeSessionId, finalMsgs);
         }
@@ -1786,7 +1888,7 @@ export function SawaBotFloating() {
                             ? m.text
                               ? 'speaking'
                               : 'thinking'
-                            : detectMascotMoodFromText(m.text);
+                            : m.mood || detectMascotMoodFromText(m.text);
 
                         if (m.role === 'user') {
                           return (
@@ -1805,8 +1907,8 @@ export function SawaBotFloating() {
 
                         return (
                           <div key={m.id} className="flex items-start gap-3">
-                            <div className="w-9 h-9 shrink-0 flex items-center justify-center mt-0.5">
-                              <SawaMascot3D state={avatarState} size={36} />
+                            <div className="w-11 h-11 shrink-0 flex items-center justify-center mt-0.5">
+                              <SawaMascot3D state={avatarState} size={44} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div

@@ -17,7 +17,7 @@ const HEAVY_DOC_CHAIN = [
   'gemini-3.5-flash-lite'
 ] as const;
 
-const MODEL_TIMEOUT_MS = 20000;
+const MODEL_TIMEOUT_MS = 30000;
 
 interface IncomingMessage {
   role: 'user' | 'bot';
@@ -68,7 +68,7 @@ function buildSystemInstruction(
   };
 
   const emojiStyleRule =
-    'Gaya ekspresi & adab: ucapkan أهلاً وسهلاً hanya sekali di balasan pembuka saja (jangan diulang di setiap pesan berikutnya). Bebas gunakan seluruh variasi emoji Unicode secara wajar dan proporsional—maksimal 1–2 emoji yang paling pas per kalimat/balasan (jangan berderet 4–5 emoji sekaligus). Tetap hangat, humanis, bisa bercanda/tersipu ringan dan empatik, namun hindari panggilan atau ekspresi kelewat mesra/berlebihan (seperti "kesayangan" atau "Kyaaa!") agar tetap santun dan berwibawa untuk Kepala Sekolah, Guru, dan Wali Santri.';
+    'Format mood wajib: awali SETIAP balasan dengan tepat 1 tag mood di paling depan: [MOOD:happy], [MOOD:laugh], [MOOD:blush], [MOOD:love], [MOOD:sad], [MOOD:angry], [MOOD:shocked], atau [MOOD:wave] sesuai emosi jawabanmu (contoh: "[MOOD:wave] Wa\'alaikumussalam!").\nGaya ekspresi & adab: ucapkan أهلاً وسهلاً hanya sekali di balasan pembuka saja (jangan diulang di setiap pesan berikutnya). Bebas gunakan seluruh variasi emoji Unicode secara wajar dan proporsional—maksimal 1–2 emoji yang paling pas per kalimat/balasan. Tetap hangat, humanis, bisa bercanda/tersipu ringan dan empatik, namun hindari panggilan atau ekspresi kelewat mesra/berlebihan (seperti "kesayangan" atau "Kyaaa!") agar tetap santun dan berwibawa untuk Kepala Sekolah, Guru, dan Wali Santri.';
 
   if (profile.role === 'public' || !student) {
     return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nHalaman: ${pathname || '/'} (${activeTab || '-'})`;
@@ -166,7 +166,7 @@ async function openModelStreamWithTimeout(
       contents,
       config: {
         systemInstruction,
-        maxOutputTokens: 4096,
+        maxOutputTokens: 8192,
         abortSignal: controller.signal
       }
     });
