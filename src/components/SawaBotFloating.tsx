@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -17,10 +18,13 @@ import {
   Plus,
   RotateCcw,
   Send,
+  Smile,
   Sparkles,
   Trash2,
   X
 } from 'lucide-react';
+
+const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
 import {
   createDefaultTkAssessment,
   JenjangPendidikan,
@@ -443,6 +447,44 @@ export function SawaBotFloating() {
   const [voiceUpsertAction, setVoiceUpsertAction] = useState<UpsertAction | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const voiceActiveRef = useRef(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const emojiPickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!emojiOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(e.target as Node)) {
+        setEmojiOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEmojiOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [emojiOpen]);
+
+  const handleInsertEmoji = (emojiData: { emoji: string }) => {
+    const el = textareaRef.current;
+    const emoji = emojiData.emoji;
+    if (!el) {
+      setModalInput(prev => prev + emoji);
+      return;
+    }
+    const start = el.selectionStart ?? modalInput.length;
+    const end = el.selectionEnd ?? modalInput.length;
+    const nextValue = modalInput.slice(0, start) + emoji + modalInput.slice(end);
+    setModalInput(nextValue);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursorPos = start + emoji.length;
+      el.setSelectionRange(cursorPos, cursorPos);
+    });
+  };
 
   useEffect(() => {
     if (!voiceCallOpen) {
@@ -1836,27 +1878,54 @@ export function SawaBotFloating() {
                       </div>
                     )}
 
-                    <form
-                      onSubmit={e => {
-                        e.preventDefault();
-                        sendToAssistant(modalInput);
-                      }}
-                      className="bg-white border border-[#E2E8F0] focus-within:border-[#0F5132] rounded-3xl shadow-sm px-3 py-2 flex items-end gap-2"
-                    >
-                      {roleProfile.role !== 'public' && (
-                        <label
-                          title="Lampirkan Foto / PDF / CSV"
-                          className="p-2 rounded-full hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F5132] cursor-pointer shrink-0"
-                        >
-                          <Paperclip className="w-4 h-4" strokeWidth={1.5} />
-                          <input
-                            type="file"
-                            accept="image/*,application/pdf,.csv,text/csv"
-                            onChange={handleFileAttach}
-                            className="hidden"
+                    <div ref={emojiPickerRef} className="relative">
+                      {emojiOpen && (
+                        <div className="absolute bottom-full left-0 mb-2 z-50 shadow-xl rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white">
+                          <EmojiPicker
+                            onEmojiClick={handleInsertEmoji}
+                            width={320}
+                            height={380}
+                            searchPlaceholder="Cari emoji..."
+                            previewConfig={{ showPreview: false }}
                           />
-                        </label>
+                        </div>
                       )}
+                      <form
+                        onSubmit={e => {
+                          e.preventDefault();
+                          setEmojiOpen(false);
+                          sendToAssistant(modalInput);
+                        }}
+                        className="bg-white border border-[#E2E8F0] focus-within:border-[#0F5132] rounded-3xl shadow-sm px-3 py-2 flex items-end gap-1.5 sm:gap-2"
+                      >
+                        {roleProfile.role !== 'public' && (
+                          <label
+                            title="Lampirkan Foto / PDF / CSV"
+                            className="p-2 rounded-full hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F5132] cursor-pointer shrink-0"
+                          >
+                            <Paperclip className="w-4 h-4" strokeWidth={1.5} />
+                            <input
+                              type="file"
+                              accept="image/*,application/pdf,.csv,text/csv"
+                              onChange={handleFileAttach}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setEmojiOpen(prev => !prev)}
+                          title="Pilih Emoji"
+                          aria-label="Buka pemilih emoji"
+                          className={`p-2 rounded-full hover:bg-[#F8FAFC] shrink-0 transition-colors ${
+                            emojiOpen
+                              ? 'text-[#0F5132] bg-emerald-50'
+                              : 'text-[#475569] hover:text-[#0F5132]'
+                          }`}
+                        >
+                          <Smile className="w-4 h-4" strokeWidth={1.5} />
+                        </button>
 
                       <textarea
                         ref={textareaRef}
@@ -1891,7 +1960,8 @@ export function SawaBotFloating() {
                       >
                         <Send className="w-4 h-4" strokeWidth={1.5} />
                       </button>
-                    </form>
+                      </form>
+                    </div>
                   </div>
                 </div>
               </>

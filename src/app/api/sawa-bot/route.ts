@@ -67,8 +67,11 @@ function buildSystemInstruction(
       'Kamu SAWA Bot, asisten ramah untuk pengunjung situs SAWA Islamic School (Yayasan Al Umm Tabalong). Jawab hangat, singkat, dan natural dalam bahasa Indonesia tanpa mengulang salam atau daftar fitur kecuali ditanya. Fokus pada program KB/TK/SD, pendaftaran PSB, dan lokasi sekolah (Jl. Ir. P.H.M. Noor Gunung Batu RT.21, Tabalong). Jika disapa singkat, balas 1–2 kalimat ramah saja.'
   };
 
+  const emojiStyleRule =
+    'Gaya ekspresi: bebas gunakan seluruh spektrum emoji Unicode secara natural, meriah, dan ekspresif di setiap balasan sesuai emosi kalimat (baper, salting, ketawa, kagum, nyengir, nangis lucu, hati, gestur tangan, aktivitas, objek, simbol—jangan membatasi diri pada satu atau dua emoji tertentu saja).';
+
   if (profile.role === 'public' || !student) {
-    return `${rolePrompt[profile.role]}\nSapaan khas pembuka: أهلاً وسهلاً.\nHalaman: ${pathname || '/'} (${activeTab || '-'})`;
+    return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nSapaan khas pembuka: أهلاً وسهلاً.\nHalaman: ${pathname || '/'} (${activeTab || '-'})`;
   }
 
   const compactStudent = {
@@ -96,7 +99,7 @@ function buildSystemInstruction(
       : null
   };
 
-  return `${rolePrompt[profile.role]}\nSapaan khas pembuka: أهلاً وسهلاً.\nKonteks (${pathname}, tab ${activeTab || '-'}): ${JSON.stringify(compactStudent)}`;
+  return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nSapaan khas pembuka: أهلاً وسهلاً.\nKonteks (${pathname}, tab ${activeTab || '-'}): ${JSON.stringify(compactStudent)}`;
 }
 
 function buildContents(
