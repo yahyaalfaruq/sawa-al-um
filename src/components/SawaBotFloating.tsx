@@ -88,18 +88,12 @@ function extractMoodAndCleanText(rawText: string): {
   cleanText: string;
 } {
   if (!rawText) return { cleanText: '' };
-  const fullTagRegex = /^\s*\[MOOD:([a-zA-Z_]+)\]\s*/i;
-  const match = rawText.match(fullTagRegex);
-  if (match) {
-    const mood = normalizeMoodTag(match[1]);
-    const cleanText = rawText.replace(fullTagRegex, '').trimStart();
-    return { mood, cleanText };
-  }
+  const match = rawText.match(/\[MOOD:\s*([a-zA-Z_]+)\s*\]/i);
+  const mood = match ? normalizeMoodTag(match[1]) : undefined;
+  let cleanText = rawText.replace(/\[MOOD:\s*[a-zA-Z_]+\s*\]\s*/gi, '');
   // Hide incomplete [MOOD:... prefix while streaming
-  if (/^\s*\[M(?:O(?:O(?:D(?::[a-zA-Z_]*)?)?)?)?$/i.test(rawText)) {
-    return { cleanText: '' };
-  }
-  return { cleanText: rawText };
+  cleanText = cleanText.replace(/\[M(?:O(?:O(?:D(?::[\sa-zA-Z_]*)?)?)?)?$/i, '');
+  return { mood, cleanText: cleanText.trimStart() };
 }
 
 function detectMascotMoodFromText(text: string): MascotState {
@@ -210,12 +204,15 @@ function extractUpsertAction(rawText: string): {
 }
 
 function SawaMascot3D({
-  state = 'idle',
+  state: rawState = 'idle',
+  expression,
   size = 42
 }: {
   state?: MascotState;
+  expression?: MascotState;
   size?: number;
 }) {
+  const state = expression ?? rawState;
   const uid = useId().replace(/:/g, '');
   const animClass = `sawa-anim-${state === 'scanning' ? 'thinking' : state}`;
 
@@ -1908,7 +1905,11 @@ export function SawaBotFloating() {
                         return (
                           <div key={m.id} className="flex items-start gap-3">
                             <div className="w-11 h-11 shrink-0 flex items-center justify-center mt-0.5">
-                              <SawaMascot3D state={avatarState} size={44} />
+                              <SawaMascot3D
+                                state={avatarState}
+                                expression={avatarState}
+                                size={44}
+                              />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div
@@ -1947,7 +1948,7 @@ export function SawaBotFloating() {
                                         )
                                       }}
                                     >
-                                      {m.text}
+                                      {m.text.replace(/\[MOOD:\s*[a-zA-Z_]+\s*\]\s*/gi, '')}
                                     </ReactMarkdown>
                                   ) : (
                                     m.text
