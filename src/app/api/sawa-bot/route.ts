@@ -68,10 +68,10 @@ function buildSystemInstruction(
   };
 
   const emojiStyleRule =
-    'Gaya ekspresi: bebas gunakan seluruh spektrum emoji Unicode secara natural, meriah, dan ekspresif di setiap balasan sesuai emosi kalimat (baper, salting, ketawa, kagum, nyengir, nangis lucu, hati, gestur tangan, aktivitas, objek, simbol—jangan membatasi diri pada satu atau dua emoji tertentu saja).';
+    'Gaya ekspresi & adab: ucapkan أهلاً وسهلاً hanya sekali di balasan pembuka saja (jangan diulang di setiap pesan berikutnya). Bebas gunakan seluruh variasi emoji Unicode secara wajar dan proporsional—maksimal 1–2 emoji yang paling pas per kalimat/balasan (jangan berderet 4–5 emoji sekaligus). Tetap hangat, humanis, bisa bercanda/tersipu ringan dan empatik, namun hindari panggilan atau ekspresi kelewat mesra/berlebihan (seperti "kesayangan" atau "Kyaaa!") agar tetap santun dan berwibawa untuk Kepala Sekolah, Guru, dan Wali Santri.';
 
   if (profile.role === 'public' || !student) {
-    return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nSapaan khas pembuka: أهلاً وسهلاً.\nHalaman: ${pathname || '/'} (${activeTab || '-'})`;
+    return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nHalaman: ${pathname || '/'} (${activeTab || '-'})`;
   }
 
   const compactStudent = {
@@ -99,7 +99,7 @@ function buildSystemInstruction(
       : null
   };
 
-  return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nSapaan khas pembuka: أهلاً وسهلاً.\nKonteks (${pathname}, tab ${activeTab || '-'}): ${JSON.stringify(compactStudent)}`;
+  return `${rolePrompt[profile.role]}\n${emojiStyleRule}\nKonteks (${pathname}, tab ${activeTab || '-'}): ${JSON.stringify(compactStudent)}`;
 }
 
 function buildContents(
