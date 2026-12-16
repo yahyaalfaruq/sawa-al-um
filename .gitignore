@@ -1,3 +1,19 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build outputs
+.next/
+out/
+build/
+
+# Env & debug
+.env*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
 # Editor & OS files
 .vscode/
 .idea/
@@ -8,8 +24,7 @@
 *.sw?
 .DS_Store
 Thumbs.db
-
-# Logs & temp files
 *.log
 *.tmp
 chrome_dom.html
+next-env.d.ts

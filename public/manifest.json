@@ -1,0 +1,24 @@
+{
+  "name": "SAWA ISC Portal — Yayasan Al Umm Tabalong",
+  "short_name": "SAWA ISC",
+  "description": "Portal Terpadu SIAKAD, Buku Induk Digital, PSB, dan Wali Santri SAWA Islamic School Tabalong.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0B3B24",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/logo-sawa.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/logo-sawa.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
