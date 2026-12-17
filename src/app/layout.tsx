@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Amiri, JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/ToastProvider';
-import { SawaBotFloating } from '@/components/SawaBotFloating';
+import { SawaBotLazy } from '@/components/SawaBotLazy';
 import { PwaRegistrar } from '@/components/PwaRegistrar';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastProvider>
           <PwaRegistrar />
           {children}
-          <SawaBotFloating />
+          <SawaBotLazy />
         </ToastProvider>
       </body>
     </html>

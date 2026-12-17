@@ -78,6 +78,7 @@ export default function VerifikasiRaporPage({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
+              loading="lazy"
               src="/images/logo-sawa.png"
               width={40}
               height={40}

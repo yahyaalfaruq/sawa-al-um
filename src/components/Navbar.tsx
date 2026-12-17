@@ -45,12 +45,13 @@ export function Navbar() {
       } z-40 transition-colors duration-300 no-print ${
         isTransparent
           ? 'bg-transparent border-b border-white/15 text-white'
-          : 'bg-white/95 backdrop-blur-md border-b border-stone-200 text-slate-900 shadow-xs'
+          : 'bg-white/95 backdrop-blur-md max-sm:backdrop-blur-none border-b border-stone-200 text-slate-900 shadow-xs'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 shrink-0 group">
           <img
+            loading="lazy"
             src="/images/logo-sawa.png"
             width={42}
             height={42}

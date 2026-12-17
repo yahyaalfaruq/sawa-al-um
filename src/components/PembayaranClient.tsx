@@ -242,7 +242,7 @@ export function PembayaranClient() {
                 {pay.status === 'MENUNGGU' && (
                   <div className="p-6 flex items-center gap-4">
                     {pay.proof && (
-                      <img src={pay.proof} width={80} height={80} className="w-20 h-20 rounded-lg object-cover border" alt="Bukti transfer" />
+                      <img loading="lazy" src={pay.proof} width={80} height={80} className="w-20 h-20 rounded-lg object-cover border" alt="Bukti transfer" />
                     )}
                     <div className="text-sm">
                       <p className="font-bold text-slate-900">Bukti transfer sedang diverifikasi</p>
@@ -308,7 +308,7 @@ export function PembayaranClient() {
                       />
                       {proofData ? (
                         <div className="flex flex-col items-center gap-2">
-                          <img src={proofData} width={180} height={180} className="max-h-48 rounded-lg border border-slate-200" alt="Pratinjau bukti transfer" />
+                          <img loading="lazy" src={proofData} width={180} height={180} className="max-h-48 rounded-lg border border-slate-200" alt="Pratinjau bukti transfer" />
                           <p className="text-xs text-[#065F46] font-bold">{proofName} (klik untuk ganti)</p>
                         </div>
                       ) : (

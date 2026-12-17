@@ -72,6 +72,7 @@ export function KartuClient() {
             <div className="bg-[#064E3B] text-white p-6 sm:p-8 border-b-4 border-[#064E3B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <img
+                  loading="lazy"
                   src="/images/logo-sawa.png"
                   width={64}
                   height={64}
@@ -116,7 +117,7 @@ export function KartuClient() {
                 <div className="sm:col-span-3 flex flex-col items-center">
                   <div className="w-32 h-40 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden flex flex-col items-center justify-center text-center p-2">
                     {fotoPreview ? (
-                      <img src={fotoPreview} width={128} height={160} alt="Pas Foto Santri" className="w-full h-full object-cover rounded-xl" />
+                      <img loading="lazy" src={fotoPreview} width={128} height={160} alt="Pas Foto Santri" className="w-full h-full object-cover rounded-xl" />
                     ) : (
                       <>
                         <UserRound className="w-10 h-10 text-slate-300 mb-1" aria-hidden="true" />

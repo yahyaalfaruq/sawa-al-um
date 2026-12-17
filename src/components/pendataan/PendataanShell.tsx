@@ -205,6 +205,7 @@ export function PendataanShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-3 min-w-0"
             >
               <img
+                loading="lazy"
                 src="/images/logo-sawa.png"
                 width={36}
                 height={36}
@@ -378,6 +379,7 @@ export function PendataanShell({ children }: { children: React.ReactNode }) {
             >
               {session.avatarUrl ? (
                 <img
+                  loading="lazy"
                   src={session.avatarUrl}
                   alt={session.name}
                   className="w-8 h-8 rounded-full object-cover border border-[#15803D] shrink-0"

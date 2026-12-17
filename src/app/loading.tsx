@@ -8,6 +8,7 @@ export default function Loading() {
     >
       <div className="w-16 h-16 rounded-xl bg-white p-1.5 border border-stone-200 shadow-sm flex items-center justify-center">
         <img
+          loading="lazy"
           src="/images/logo-sawa.png"
           width={56}
           height={56}

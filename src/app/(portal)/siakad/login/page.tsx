@@ -46,6 +46,7 @@ export default function SiakadLoginPage() {
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto rounded-xl bg-white border border-slate-200 p-2 shadow-xs flex items-center justify-center">
             <img
+              loading="lazy"
               src="/images/logo-sawa.png"
               width={56}
               height={56}

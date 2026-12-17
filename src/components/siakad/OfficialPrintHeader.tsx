@@ -16,6 +16,7 @@ export function OfficialPrintHeader({ unitType }: OfficialPrintHeaderProps) {
   return (
     <header className="border-b-[3px] border-double border-black pb-2.5 mb-4 flex items-center gap-3 text-black font-['Times_New_Roman',Times,serif]">
       <img
+        loading="lazy"
         src="/images/logo-al-umm.png"
         width={64}
         height={64}
@@ -39,6 +40,7 @@ export function OfficialPrintHeader({ unitType }: OfficialPrintHeaderProps) {
       </div>
 
       <img
+        loading="lazy"
         src="/images/logo-sawa.png"
         width={64}
         height={64}
@@ -73,6 +75,7 @@ export function OfficialPrintFooter({
       <div className="flex items-center gap-1.5 opacity-80">
         <span className="italic">SAWA Islamic School • Tabalong</span>
         <img
+          loading="lazy"
           src="/images/logo-sawa.png"
           width={22}
           height={22}

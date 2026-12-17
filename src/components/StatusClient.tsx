@@ -134,6 +134,7 @@ export function StatusClient() {
               <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100">
                 <div className="flex items-center gap-4">
                   <img
+                    loading="lazy"
                     src={unitInfo?.image || '/images/logo-sawa.png'}
                     width={64}
                     height={64}

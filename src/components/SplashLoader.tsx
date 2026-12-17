@@ -57,6 +57,7 @@ export function SplashLoader() {
       <div className="flex flex-col items-center text-center px-6">
         <div className="w-20 h-20 rounded-xl bg-white p-2 shadow-2xl ring-1 ring-white/25 flex items-center justify-center">
           <img
+            loading="lazy"
             src="/images/logo-sawa.png"
             width={68}
             height={68}

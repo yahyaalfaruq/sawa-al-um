@@ -65,6 +65,7 @@ export function SawaHeroBanner({
       <div className="flex items-start sm:items-center gap-4 min-w-0">
         {avatarUrl ? (
           <img
+            loading="lazy"
             src={avatarUrl}
             alt={userName}
             className="w-14 h-14 rounded-xl object-cover border border-white/30 shrink-0"

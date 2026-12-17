@@ -42,6 +42,7 @@ export function MediaPreviewCard({ item, studentName, onDelete }: MediaPreviewCa
       <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] aspect-video relative overflow-hidden">
         {item.kind === 'foto' ? (
           <img
+            loading="lazy"
             src={item.mediaUrl}
             alt={item.title}
             className="w-full h-full object-cover"

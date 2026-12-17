@@ -1709,7 +1709,7 @@ export function SawaBotFloating() {
                         aria-hidden="true"
                       />
                     )}
-                    <div className="rounded-full p-5 bg-white/55 backdrop-blur-md border border-white/80 shadow-[0_14px_34px_rgba(6,95,70,0.14)]">
+                    <div className="rounded-full p-5 bg-white/55 backdrop-blur-md max-sm:backdrop-blur-none border border-white/80 shadow-[0_14px_34px_rgba(6,95,70,0.14)]">
                       <div className="rounded-full p-4 bg-white/80 border border-emerald-100 shadow-inner">
                         <SawaMascot3D state={mascotState} size={140} />
                       </div>

@@ -89,14 +89,14 @@ export function BukuIndukModal({
       aria-modal="true"
       aria-labelledby="buku-induk-modal-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-3 sm:p-6 backdrop-blur-xs print:static print:block print:bg-white print:p-0"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-3 sm:p-6 backdrop-blur-xs max-sm:backdrop-blur-none print:static print:block print:bg-white print:p-0"
     >
       <div
         onClick={e => e.stopPropagation()}
         className="max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200 print:max-w-full print:max-h-none print:overflow-visible print:rounded-none print:shadow-none print:border-0"
       >
         {/* Sticky Modal Header */}
-        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur max-sm:backdrop-blur-none border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
           <div>
             <h2 id="buku-induk-modal-title" className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
               Buku Induk Siswa
@@ -163,6 +163,7 @@ export function BukuIndukModal({
           <div className="hidden print:flex items-center justify-between border-b-2 border-[#065F46] pb-4 mb-4">
             <div className="flex items-center gap-3.5">
               <img
+                loading="lazy"
                 src="/images/logo-sawa.png"
                 width={56}
                 height={56}
@@ -189,6 +190,7 @@ export function BukuIndukModal({
           <div className="text-center space-y-3">
             {photoUrl ? (
               <img
+                loading="lazy"
                 src={photoUrl}
                 alt={`Pas foto ${student.namaLengkap}`}
                 className="w-36 h-44 object-cover rounded-2xl shadow-md border-4 border-slate-100 mx-auto bg-white"

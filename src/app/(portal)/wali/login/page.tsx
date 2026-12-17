@@ -34,6 +34,7 @@ export default function WaliLoginPage() {
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto rounded-lg bg-white border border-[#E2E8F0] p-2 flex items-center justify-center">
             <img
+              loading="lazy"
               src="/images/logo-sawa.png"
               width={56}
               height={56}

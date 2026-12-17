@@ -139,6 +139,7 @@ export function HomeClient() {
         {/* 1. FULL-BLEED EDITORIAL HERO */}
         <section className="relative min-h-[680px] lg:min-h-[90vh] flex items-center overflow-hidden bg-[#022C22]">
           <img
+            loading="lazy"
             src="/images/ruang-tahfidz.jpg"
             width={1600}
             height={900}
@@ -205,6 +206,7 @@ export function HomeClient() {
                   className="group relative block w-full overflow-hidden rounded-lg border border-white/20 shadow-2xl aspect-[4/3] text-left bg-[#064E3B]"
                 >
                   <img
+                    loading="lazy"
                     src="/images/gedung-taud.jpg"
                     width={800}
                     height={600}
@@ -574,10 +576,11 @@ export function HomeClient() {
           aria-modal="true"
           aria-label="Pratinjau foto kehidupan santri"
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#022C22]/92 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#022C22]/92 p-4 backdrop-blur-sm max-sm:backdrop-blur-none"
         >
           <div className="max-w-4xl w-full text-center space-y-4" onClick={e => e.stopPropagation()}>
             <img
+              loading="lazy"
               src={lightbox.src}
               alt={lightbox.caption}
               className="max-h-[78vh] mx-auto rounded-lg shadow-2xl object-contain"

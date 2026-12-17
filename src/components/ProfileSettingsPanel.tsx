@@ -255,6 +255,7 @@ export function ProfileSettingsPanel({
           <div className="relative">
             {photoPreview ? (
               <img
+                loading="lazy"
                 src={photoPreview}
                 alt={fullName}
                 className="w-28 h-28 rounded-full object-cover border-2 border-[#15803D]"

@@ -323,6 +323,7 @@ export function TkRaporView({
                     <div className="md:col-span-4">
                       {box.photo && (
                         <img
+                          loading="lazy"
                           src={box.photo}
                           alt={box.title}
                           className="w-full h-32 object-cover rounded border border-[#E2E8F0]"
@@ -488,6 +489,7 @@ export function TkRaporView({
                 <div className="col-span-4">
                   {box.photo && (
                     <img
+                      loading="lazy"
                       src={box.photo}
                       alt={box.title}
                       className="w-full h-24 object-cover border border-black"

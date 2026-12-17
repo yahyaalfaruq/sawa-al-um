@@ -951,6 +951,7 @@ export function StudentForm({ initialStudent }: { initialStudent?: StudentRecord
                         <div className="bg-white p-3 rounded-lg border border-emerald-200 flex items-center gap-3">
                           {docItem.previewUrl && docItem.mimeType.startsWith('image/') ? (
                             <img
+                              loading="lazy"
                               src={docItem.previewUrl}
                               alt={docItem.fileName}
                               className="w-12 h-12 rounded-md object-cover border border-slate-200 shrink-0"

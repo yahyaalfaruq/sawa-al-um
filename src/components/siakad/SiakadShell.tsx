@@ -265,6 +265,7 @@ export function SiakadShell({ children }: { children: React.ReactNode }) {
         <header className="bg-white border-b border-[#E2E8F0] px-4 sm:px-8 h-16 flex items-center justify-between no-print">
           <div className="flex items-center gap-3">
             <img
+              loading="lazy"
               src="/images/logo-sawa.png"
               width={36}
               height={36}
@@ -368,6 +369,7 @@ export function SiakadShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-3 min-w-0"
             >
               <img
+                loading="lazy"
                 src="/images/logo-sawa.png"
                 width={36}
                 height={36}
@@ -686,6 +688,7 @@ export function SiakadShell({ children }: { children: React.ReactNode }) {
             >
               {session.avatarUrl ? (
                 <img
+                  loading="lazy"
                   src={session.avatarUrl}
                   alt={session.name}
                   className="w-8 h-8 rounded-full object-cover border border-[#15803D] shrink-0"

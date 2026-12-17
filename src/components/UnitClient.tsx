@@ -66,7 +66,7 @@ export function UnitClient() {
         <div className="card overflow-hidden">
           <div className="grid lg:grid-cols-12">
             <div className="lg:col-span-5 relative min-h-[260px]">
-              <img src={u.image} width={640} height={440} alt={u.name} className="w-full h-full object-cover" />
+              <img loading="lazy" src={u.image} width={640} height={440} alt={u.name} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 text-white">
                 <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-[#D97706] text-slate-950">{d.badge}</span>

@@ -363,6 +363,7 @@ export function SiswaListClient() {
                     <div className="flex items-center gap-4">
                       {photoUrl ? (
                         <img
+                          loading="lazy"
                           src={photoUrl}
                           width={56}
                           height={64}
@@ -507,6 +508,7 @@ export function SiswaListClient() {
           <div className="flex items-center justify-between border-b-2 border-[#065F46] pb-3">
             <div className="flex items-center gap-3">
               <img
+                loading="lazy"
                 src="/images/logo-sawa.png"
                 width={52}
                 height={52}

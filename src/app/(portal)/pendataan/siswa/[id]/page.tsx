@@ -104,6 +104,7 @@ export default function DetailSiswaPage({ params }: { params: Promise<{ id: stri
         <header className="border-b-2 border-[#065F46] pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <img
+              loading="lazy"
               src="/images/logo-sawa.png"
               width={64}
               height={64}
@@ -136,6 +137,7 @@ export default function DetailSiswaPage({ params }: { params: Promise<{ id: stri
             <div className="w-32 h-40 rounded-lg border border-slate-300 bg-slate-50 overflow-hidden flex items-center justify-center">
               {student.documents.foto?.previewUrl ? (
                 <img
+                  loading="lazy"
                   src={student.documents.foto.previewUrl}
                   alt={`Pas foto ${student.namaLengkap}`}
                   className="w-full h-full object-cover"

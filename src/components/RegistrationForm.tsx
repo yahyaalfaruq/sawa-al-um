@@ -925,6 +925,7 @@ export function RegistrationForm({
                             <div className="flex items-center gap-2.5 min-w-0">
                               {f.preview && (
                                 <img
+                                  loading="lazy"
                                   src={f.preview}
                                   alt={`Pratinjau ${f.name}`}
                                   className="w-10 h-10 rounded-lg object-cover border border-[#E7E1D8] shrink-0"
@@ -1090,7 +1091,7 @@ export function RegistrationForm({
           role="dialog"
           aria-modal="true"
           aria-labelledby="success-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#022C22]/80 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#022C22]/80 p-4 backdrop-blur-xs max-sm:backdrop-blur-none"
         >
           <div className="bg-white rounded-lg max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-200 text-center space-y-5 relative">
             <button
